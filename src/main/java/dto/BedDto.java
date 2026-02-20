@@ -14,6 +14,11 @@ import java.math.BigDecimal;
 @ToString
 public class BedDto {
     private long id;
+
     private BedType bedType;
+
+    //@DecimalMin(value = "0.00", message = "The bale has to be more than or equal to 0.00", inclusive = true)
+    //@DecimalMax(value = "2.00", message = "The bale has to be less than or equal to 2.00")
+    //@Digits(integer = 1, fraction = 2, message = "The bale has to be with 1 digits before and 2 digits after the decimal separator!")
     private BigDecimal numberOfBales;
 }

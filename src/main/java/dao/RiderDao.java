@@ -10,8 +10,11 @@ import org.hibernate.Transaction;
 
 import java.util.List;
 
-public class RiderDao {
-    public static void createRider(RiderDto dto) {
+public class RiderDao extends GenericDao<Rider, Long> {
+    public RiderDao(Class<Rider> baseClass) {
+        super(baseClass);
+    }
+    /*public static void createRider(RiderDto dto) {
         try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
             Transaction transaction = session.beginTransaction();
 
@@ -59,5 +62,5 @@ public class RiderDao {
             session.remove(rider);
             transaction.commit();
         }
-    }
+    }*/
 }

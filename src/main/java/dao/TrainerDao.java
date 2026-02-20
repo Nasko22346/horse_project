@@ -7,12 +7,13 @@ import dto.RiderDto;
 import dto.TrainerDto;
 import dto.join.BedHorsesDto;
 import dto.join.TrainerHorseDto;
-import entity.Bed;
-import entity.Horse;
-import entity.Rider;
-import entity.Trainer;
+import entity.*;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
+import org.hibernate.query.Query;
 
 import java.util.HashSet;
 import java.util.List;
@@ -114,6 +115,46 @@ public class TrainerDao {
             Trainer trainer = session.find(Trainer.class, id);
             session.remove(trainer);
             transaction.commit();
+        }
+    }
+
+    public static List<TrainerDto> trainersWorkingOn(String workingDays) {
+        try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
+            CriteriaBuilder cb = session.getCriteriaBuilder();
+            CriteriaQuery<TrainerDto> cr = cb.createQuery(TrainerDto.class);
+            Root<Trainer> root = cr.from(Trainer.class);
+
+            cr.select(
+                    cb.construct(
+                            TrainerDto.class,
+                            root.get(Trainer_.id),
+                            root.get(Trainer_.name),
+                            root.get(Trainer_.workingDays)
+                    )
+            ).where(cb.like(root.get(Trainer_.workingDays), "%" + workingDays + "%"));
+
+            Query<TrainerDto> query = session.createQuery(cr);
+            return query.getResultList();
+        }
+    }
+
+    public static List<TrainerDto> trainersNotWorkingOn(String workingDays) {
+        try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
+            CriteriaBuilder cb = session.getCriteriaBuilder();
+            CriteriaQuery<TrainerDto> cr = cb.createQuery(TrainerDto.class);
+            Root<Trainer> root = cr.from(Trainer.class);
+
+            cr.select(
+                    cb.construct(
+                            TrainerDto.class,
+                            root.get(Trainer_.id),
+                            root.get(Trainer_.name),
+                            root.get(Trainer_.workingDays)
+                    )
+            ).where(cb.notLike(root.get(Trainer_.workingDays), "%" + workingDays + "%"));
+
+            Query<TrainerDto> query = session.createQuery(cr);
+            return query.getResultList();
         }
     }
 }

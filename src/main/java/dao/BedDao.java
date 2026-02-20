@@ -6,16 +6,24 @@ import dto.HorseDto;
 import dto.join.BedHorsesDto;
 import entity.Bed;
 import entity.Horse;
+import exceptions.IllegalQuantity;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public class BedDao {
-    public static void createBed(BedDto dto) {
+    public static void createBed(BedDto dto) throws IllegalQuantity {
+        if (dto.getNumberOfBales().compareTo(BigDecimal.ZERO) < 1)
+            throw new IllegalQuantity("The horse should has a bed!", dto.getNumberOfBales(), BigDecimal.valueOf(0), BigDecimal.valueOf(2));
+
+        if (dto.getNumberOfBales().compareTo(BigDecimal.valueOf(2)) > 0)
+            throw new IllegalQuantity("Too much bales!", dto.getNumberOfBales(), BigDecimal.valueOf(0), BigDecimal.valueOf(2));
+
         try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
             Transaction transaction = session.beginTransaction();
 

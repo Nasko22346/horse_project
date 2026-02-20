@@ -3,8 +3,11 @@ package dao;
 import configuration.SessionFactoryUtil;
 import dto.FeedingHasHorseDto;
 import entity.FeedingHasHorse;
+import entity.FeedingHasHorse_;
+import exceptions.IllegalQuantity;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
@@ -14,7 +17,15 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public class FeedingHasHorseDao {
-    public static void createFeedingHasHorse(FeedingHasHorseDto dto) {
+    public static void createFeedingHasHorse(FeedingHasHorseDto dto) throws IllegalQuantity {
+        /*if (dto.getQuantity().compareTo(BigDecimal.ZERO) < 0)
+            throw new IllegalQuantity("Illegal feed quantity!",
+                    dto.getQuantity(), BigDecimal.valueOf(0), BigDecimal.valueOf(2));
+
+        if (dto.getQuantity().compareTo(BigDecimal.valueOf(2)) > 0)
+            throw new IllegalQuantity("Too much feed!",
+                    dto.getQuantity(), BigDecimal.valueOf(0), BigDecimal.valueOf(2));*/
+
         try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
             Transaction transaction = session.beginTransaction();
 
@@ -43,7 +54,13 @@ public class FeedingHasHorseDao {
         }
     }
 
-    public static void updateFeedingHasHorse(long id, FeedingHasHorseDto dto) {
+    public static void updateFeedingHasHorse(long id, FeedingHasHorseDto dto) throws IllegalQuantity {
+        if (dto.getQuantity().compareTo(BigDecimal.ZERO) < 0)
+            throw new IllegalQuantity("Illegal feed quantity!", dto.getQuantity(), BigDecimal.valueOf(0), BigDecimal.valueOf(2));
+
+        if (dto.getQuantity().compareTo(BigDecimal.valueOf(2)) > 0)
+            throw new IllegalQuantity("Too much feed!", dto.getQuantity(), BigDecimal.valueOf(0), BigDecimal.valueOf(2));
+
         try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
             Transaction transaction = session.beginTransaction();
 
@@ -64,7 +81,8 @@ public class FeedingHasHorseDao {
         }
     }
 
-    /*public static List<FeedingHasHorseDto> feedingHasHorseDtoFindByQuantityBetween(BigDecimal bottom,BigDecimal top) {
+    public static List<FeedingHasHorseDto> feedingHasHorseDtoFindByQuantityBetween(BigDecimal bottom, BigDecimal top) {
+
         try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
             CriteriaBuilder cb = session.getCriteriaBuilder();
             CriteriaQuery<FeedingHasHorseDto> cr = cb.createQuery(FeedingHasHorseDto.class);
@@ -72,6 +90,7 @@ public class FeedingHasHorseDao {
             cr.select(
                     cb.construct(
                             FeedingHasHorseDto.class,
+                            root.get(FeedingHasHorse_.id),
                             root.get(FeedingHasHorse_.quantity)
                     )
             ).where(cb.between(root.get("quantity"), bottom, top));
@@ -79,5 +98,26 @@ public class FeedingHasHorseDao {
             Query<FeedingHasHorseDto> query = session.createQuery(cr);
             return query.getResultList();
         }
-    }*/
+    }
+
+    public static List<FeedingHasHorseDto> findByIdAndQuantityGreaterThan(BigDecimal quantity) {
+            try (Session session = SessionFactoryUtil.getSessionFactory().openSession()) {
+                CriteriaBuilder cb = session.getCriteriaBuilder();
+                CriteriaQuery<FeedingHasHorseDto> cr = cb.createQuery(FeedingHasHorseDto.class);
+                Root<FeedingHasHorse> root = cr.from(FeedingHasHorse.class);
+
+                Predicate greaterThanQuantity = cb.greaterThan(root.get("quantity"), quantity);
+
+                cr.select(
+                        cb.construct(
+                                FeedingHasHorseDto.class,
+                                root.get(FeedingHasHorse_.id),
+                                root.get(FeedingHasHorse_.quantity)
+                        )
+                ).where(cb.and(greaterThanQuantity));
+
+                Query<FeedingHasHorseDto> query = session.createQuery(cr);
+                return query.getResultList();
+            }
+    }
 }
